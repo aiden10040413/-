@@ -1,0 +1,6 @@
+{
+  "name": "화영검무 — 벚꽃 무협 3D 도트 격투",
+  "description": "3초 시간 역행 리와인드, 콤보, 초필살기, Google 계정 연동 및 랭크 시스템을 갖춘 3D 픽셀아트 벚꽃 무협 1v1 격투 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

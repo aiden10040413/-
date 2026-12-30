@@ -1,0 +1,254 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidFighterId(id) {
+      return id is string && id in [
+        'seolhwa', 'heugun', 'cheongpung', 'jeokyeom',
+        'yacha', 'pungryong', 'gwangmyeong', 'noeje',
+        'yeonu', 'myeongwol', 'hyeokrin', 'eunha',
+        'baekho', 'nokrim', 'jinmu'
+      ];
+    }
+
+    function isValidTier(tier) {
+      return tier is string && tier in ['입문', '동문', '은검', '금룡', '화신', '무림지존'];
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nickname', 'rating', 'wins', 'losses',
+          'streak', 'bestStreak', 'maxCombo', 'rewindSaves',
+          'mainFighterId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nickname', 'rating', 'wins', 'losses',
+          'streak', 'bestStreak', 'maxCombo', 'rewindSaves',
+          'mainFighterId', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.nickname is string
+        && data.nickname.size() >= 1
+        && data.nickname.size() <= 20
+        && data.rating is int
+        && data.rating >= 0
+        && data.rating <= 5000
+        && data.wins is int
+        && data.wins >= 0
+        && data.wins <= 100000
+        && data.losses is int
+        && data.losses >= 0
+        && data.losses <= 100000
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 10000
+        && data.bestStreak is int
+        && data.bestStreak >= 0
+        && data.bestStreak <= 10000
+        && data.maxCombo is int
+        && data.maxCombo >= 0
+        && data.maxCombo <= 999
+        && data.rewindSaves is int
+        && data.rewindSaves >= 0
+        && data.rewindSaves <= 100000
+        && isValidFighterId(data.mainFighterId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboard(data) {
+      return data.keys().hasAll([
+          'ownerId', 'nickname', 'rating', 'tier', 'wins', 'losses',
+          'streak', 'maxCombo', 'mainFighterId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'nickname', 'rating', 'tier', 'wins', 'losses',
+          'streak', 'maxCombo', 'mainFighterId', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.nickname is string
+        && data.nickname.size() >= 1
+        && data.nickname.size() <= 20
+        && data.rating is int
+        && data.rating >= 0
+        && data.rating <= 5000
+        && isValidTier(data.tier)
+        && data.wins is int
+        && data.wins >= 0
+        && data.wins <= 100000
+        && data.losses is int
+        && data.losses >= 0
+        && data.losses <= 100000
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 10000
+        && data.maxCombo is int
+        && data.maxCombo >= 0
+        && data.maxCombo <= 999
+        && isValidFighterId(data.mainFighterId)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatch(data) {
+      return data.keys().hasAll([
+          'ownerId', 'mode', 'result', 'playerFighterId', 'opponentName',
+          'opponentFighterId', 'opponentRating', 'ratingDelta',
+          'maxCombo', 'rewindsUsed', 'roundsWon', 'roundsLost', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'mode', 'result', 'playerFighterId', 'opponentName',
+          'opponentFighterId', 'opponentRating', 'ratingDelta',
+          'maxCombo', 'rewindsUsed', 'roundsWon', 'roundsLost', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.mode is string
+        && data.mode in ['RANKED', 'QUICK']
+        && data.result is string
+        && data.result in ['WIN', 'LOSS']
+        && isValidFighterId(data.playerFighterId)
+        && data.opponentName is string
+        && data.opponentName.size() >= 1
+        && data.opponentName.size() <= 24
+        && isValidFighterId(data.opponentFighterId)
+        && data.opponentRating is int
+        && data.opponentRating >= 0
+        && data.opponentRating <= 5000
+        && data.ratingDelta is int
+        && data.ratingDelta >= -60
+        && data.ratingDelta <= 60
+        && data.maxCombo is int
+        && data.maxCombo >= 0
+        && data.maxCombo <= 999
+        && data.rewindsUsed is int
+        && data.rewindsUsed >= 0
+        && data.rewindsUsed <= 10
+        && data.roundsWon is int
+        && data.roundsWon >= 0
+        && data.roundsWon <= 5
+        && data.roundsLost is int
+        && data.roundsLost >= 0
+        && data.roundsLost <= 5
+        && data.createdAt is timestamp;
+    }
+
+    match /playerProfiles/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidProfile(incoming())
+        && incoming().rating >= 800
+        && incoming().rating <= 1200
+        && incoming().wins <= 100
+        && incoming().losses <= 100
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'mainFighterId', 'updatedAt'])) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'rating', 'wins', 'losses', 'streak', 'bestStreak',
+              'maxCombo', 'rewindSaves', 'mainFighterId', 'updatedAt'
+            ])
+            && incoming().rating >= existing().rating - 60
+            && incoming().rating <= existing().rating + 60
+            && incoming().wins >= existing().wins
+            && incoming().wins <= existing().wins + 1
+            && incoming().losses >= existing().losses
+            && incoming().losses <= existing().losses + 1
+            && incoming().maxCombo >= existing().maxCombo
+            && incoming().bestStreak >= existing().bestStreak
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /leaderboard/{uid} {
+      allow get: if isValidId(uid);
+      allow list: if resource.data.rating >= 0 && resource.data.rating <= 5000;
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidLeaderboard(incoming())
+        && incoming().rating >= 800
+        && incoming().rating <= 1200
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidLeaderboard(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'mainFighterId', 'updatedAt'])) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'rating', 'tier', 'wins', 'losses', 'streak',
+              'maxCombo', 'mainFighterId', 'updatedAt'
+            ])
+            && incoming().rating >= existing().rating - 60
+            && incoming().rating <= existing().rating + 60
+            && incoming().wins >= existing().wins
+            && incoming().wins <= existing().wins + 1
+            && incoming().losses >= existing().losses
+            && incoming().losses <= existing().losses + 1
+            && incoming().maxCombo >= existing().maxCombo
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidMatch(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

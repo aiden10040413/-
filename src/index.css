@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Gowun Batang", Georgia, serif;
+  --font-sans: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --ink-950: #1b1520;
+  --ink-900: #261d2d;
+  --ink-800: #382a3f;
+  --paper-50: #fdf8f4;
+  --paper-100: #f7ede5;
+  --paper-200: #ecd8cc;
+  --sakura-200: #f7c7d3;
+  --sakura-400: #e87e9b;
+  --sakura-500: #d95d82;
+  --vermilion-500: #c83e37;
+  --vermilion-600: #a52d27;
+  --gold-400: #e2b253;
+  --gold-500: #c79333;
+  --jade-400: #4ca998;
+  --rewind-400: #5ec5d8;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--ink-950);
+    color: var(--paper-50);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Traditional lacquered wood / ink-frame panel without backdrop-blur over WebGL */
+.wuxia-panel {
+  background-color: rgba(27, 21, 32, 0.88);
+  border: 1px solid rgba(226, 178, 83, 0.28);
+  box-shadow: 0 10px 30px rgba(10, 6, 14, 0.55);
+}
+
+.wuxia-panel-soft {
+  background-color: rgba(27, 21, 32, 0.72);
+  border: 1px solid rgba(247, 199, 211, 0.22);
+}
+
+/* Vertical crimson seal stamp (낙관) */
+.seal-stamp {
+  background-color: #a52d27;
+  color: #fdf8f4;
+  border: 1px solid rgba(253, 248, 244, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(27, 21, 32, 0.3);
+  font-family: var(--font-display);
+}
+
+/* Crisp fighting game HP slash skew */
+.hp-skew-left {
+  transform: skewX(-16deg);
+}
+
+.hp-skew-right {
+  transform: skewX(16deg);
+}
+
+/* Subtle horizontal ink-wash vignette during time rewind */
+@keyframes rewind-scan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 -24px;
+  }
+}
+
+.rewind-overlay-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(94, 197, 216, 0.14) 0px,
+    rgba(94, 197, 216, 0.14) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  animation: rewind-scan 0.35s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rewind-overlay-lines {
+    animation: none;
+  }
+}
+
+/* Super cut-in slide */
+@keyframes cutin-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-12%) scale(0.98);
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(1.5%) scale(1.01);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(10%) scale(1.03);
+  }
+}
+
+.cutin-banner {
+  animation: cutin-enter 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hit-pop {
+  0% {
+    transform: scale(1.38) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.combo-pop {
+  animation: hit-pop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle custom scrollbar for leaderboard & history lists */
+.wuxia-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.wuxia-scroll::-webkit-scrollbar-track {
+  background: rgba(27, 21, 32, 0.5);
+}
+
+.wuxia-scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 178, 83, 0.35);
+  border-radius: 3px;
+}

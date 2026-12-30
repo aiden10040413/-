@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Private player profile and cross-site progression stats owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "streak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "maxCombo": {
+          "type": "integer"
+        },
+        "rewindSaves": {
+          "type": "integer"
+        },
+        "mainFighterId": {
+          "type": "string",
+          "enum": ["seolhwa", "heugun", "cheongpung", "jeokyeom", "yacha", "pungryong", "gwangmyeong", "noeje", "yeonu", "myeongwol", "hyeokrin", "eunha", "baekho", "nokrim", "jinmu"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "nickname",
+        "rating",
+        "wins",
+        "losses",
+        "streak",
+        "bestStreak",
+        "maxCombo",
+        "rewindSaves",
+        "mainFighterId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII ranked ladder entry synced by the profile owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["입문", "동문", "은검", "금룡", "화신", "무림지존"]
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "streak": {
+          "type": "integer"
+        },
+        "maxCombo": {
+          "type": "integer"
+        },
+        "mainFighterId": {
+          "type": "string",
+          "enum": ["seolhwa", "heugun", "cheongpung", "jeokyeom", "yacha", "pungryong", "gwangmyeong", "noeje", "yeonu", "myeongwol", "hyeokrin", "eunha", "baekho", "nokrim", "jinmu"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "nickname",
+        "rating",
+        "tier",
+        "wins",
+        "losses",
+        "streak",
+        "maxCombo",
+        "mainFighterId",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable match result history owned by the player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["RANKED", "QUICK"]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["WIN", "LOSS"]
+        },
+        "playerFighterId": {
+          "type": "string",
+          "enum": ["seolhwa", "heugun", "cheongpung", "jeokyeom", "yacha", "pungryong", "gwangmyeong", "noeje", "yeonu", "myeongwol", "hyeokrin", "eunha", "baekho", "nokrim", "jinmu"]
+        },
+        "opponentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "opponentFighterId": {
+          "type": "string",
+          "enum": ["seolhwa", "heugun", "cheongpung", "jeokyeom", "yacha", "pungryong", "gwangmyeong", "noeje", "yeonu", "myeongwol", "hyeokrin", "eunha", "baekho", "nokrim", "jinmu"]
+        },
+        "opponentRating": {
+          "type": "integer"
+        },
+        "ratingDelta": {
+          "type": "integer"
+        },
+        "maxCombo": {
+          "type": "integer"
+        },
+        "rewindsUsed": {
+          "type": "integer"
+        },
+        "roundsWon": {
+          "type": "integer"
+        },
+        "roundsLost": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "mode",
+        "result",
+        "playerFighterId",
+        "opponentName",
+        "opponentFighterId",
+        "opponentRating",
+        "ratingDelta",
+        "maxCombo",
+        "rewindsUsed",
+        "roundsWon",
+        "roundsLost",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private owner-only profile containing full player stats and settings."
+    },
+    "/leaderboard/{uid}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Publicly readable non-PII ranked ladder entries for competitive play."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Append-only match history records scoped strictly to ownerId."
+    }
+  }
+}
